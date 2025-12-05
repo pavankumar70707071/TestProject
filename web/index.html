@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="untitled1">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>untitled1</title>
+  <link rel="manifest" href="manifest.json">
+
+  <script>
+    let inactivityTime = 10000;
+    let logoutTime = 5000;
+    let inactivityTimer, warningTimer;
+
+    function resetTimer() {
+        console.log("User activity detected. Resetting timers...");
+        clearTimeout(inactivityTimer);
+        clearTimeout(warningTimer);
+        inactivityTimer = setTimeout(showWarning, inactivityTime);
+    }
+
+    function showWarning() {
+        console.log("Warning: User inactive. Showing logout alert...");
+
+        warningTimer = setTimeout(logoutUser, logoutTime);
+    }
+
+    function logoutUser() {
+        console.log("Executing logoutUser function...");
+        if (window.flutter_inappwebview) {
+            console.log("Calling Flutter handler for logout...");
+            window.flutter_inappwebview.callHandler('logout', 'Triggered from index.html');
+        }
+        else if (window.parent) {
+            console.log("Sending logout message to parent...");
+            window.parent.postMessage('logout', '*');
+        }
+        else {
+            console.log("Redirecting to login page...");
+            window.location.href = "login.html"; // Change this to your login page URL
+        }
+    }
+
+
+    window.onload = resetTimer;
+    document.onmousemove = resetTimer;
+    document.onkeypress = resetTimer;
+    document.onclick = resetTimer;
+    document.onscroll = resetTimer;
+  </script>
+</head>
+<body>
+<script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
